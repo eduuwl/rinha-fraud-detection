@@ -1,0 +1,6 @@
+# build artifacts
+*.exe
+/data/
+
+# scratch clone of the official challenge repo (not part of this project)
+/official/

@@ -1,0 +1,52 @@
+services:
+  lb:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "9999:9999"
+    depends_on:
+      - api1
+      - api2
+    networks:
+      - rinha
+    deploy:
+      resources:
+        limits:
+          cpus: "0.05"
+          memory: "20MB"
+
+  api1:
+    build: .
+    image: rinha2026-api:latest
+    environment:
+      - NPROBE=32
+      # Go defaults GOMAXPROCS to the host's core count, not the cgroup
+      # quota — with a 0.475 CPU limit that causes scheduler thrash and
+      # tail-latency blowups under load. Pin it to match the quota.
+      - GOMAXPROCS=1
+    networks:
+      - rinha
+    deploy:
+      resources:
+        limits:
+          cpus: "0.475"
+          memory: "165MB"
+
+  api2:
+    build: .
+    image: rinha2026-api:latest
+    environment:
+      - NPROBE=32
+      - GOMAXPROCS=1
+    networks:
+      - rinha
+    deploy:
+      resources:
+        limits:
+          cpus: "0.475"
+          memory: "165MB"
+
+networks:
+  rinha:
+    driver: bridge
